@@ -111,6 +111,7 @@ int enh_inputs_owned(void);                            /* the enhanced layer dri
 int enh_name_entry_active(void);                       /* rankings name entry: letters from the keyboard */
 int enh_name_type(int ch);                             /* a letter, '\b' DEL, '\r' END; 1 if accepted */
 void enh_name_step(int dir);                           /* previous (-1) / next (+1) letter on the wheel */
+void enh_name_wheel(int on);                           /* a steering wheel steers: it picks the letters itself */
 int enh_wheel_select_active(void);                     /* a choice from the wheel (course, transmission): */
 void enh_wheel_select_step(int dir);                   /* Left/Right step (-1/+1, left to right) */
 double enh_wheel_select_pos(void);                     /* and the wheel is held here (-1..1) */

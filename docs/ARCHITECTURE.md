@@ -1093,6 +1093,14 @@ classic mode is unchanged. Headless runs follow the same default: tests of the c
     frames; meanwhile printable keys, Left/Right, Backspace and Enter do not reach the game
     (WASD, E/Q, Space and 1 would otherwise steer, shift, brake or press START), and the steering is held at
     the centre.
+  - With a steering wheel bound and connected (`enh_name_wheel`, set by the frontend each loop)
+    the wheel's position reaches the game during the entry and `name_index` leaves the game's
+    own index as it is: the wheel picks the letter and a pedal confirms, as on the cabinet. A
+    key still types or steps; its letter stays until the game's index from the wheel changes.
+  - While `name_index` runs, the attract hook is ignored and its last frame cleared: Code One
+    Dispatch's corner credit display (an attract hook) is also drawn on the rankings, where the
+    menu could come up over the entry and take the pedals and START (not checked on the game
+    itself; `tests/run-name-entry-tests.sh`).
   - Thrill Drive 2 (EBB, JAA, AAA: same addresses): wheel `A–Z 0–9 . space DEL END` (40
     entries, clamped). `0xB5874` maps the steering to the index, which leaves it in r4 at its
     exit `0xB59C4` and keeps it at `r31+0x34`, where the wheel on screen is drawn from (the hook

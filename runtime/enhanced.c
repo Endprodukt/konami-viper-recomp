@@ -192,12 +192,17 @@ static void wide_tick(int aspect) {         /* guest thread, every frame: follow
  * "name_confirm" hook makes the confirmation check succeed once for each typed key (DEL and END
  * included: Backspace and Enter). Left/Right step through the wheel, and the game's own
  * confirmation (a pedal) still accepts the letter shown, for a gamepad.
- * The frontend queues the keys; the guest thread takes them at the hooks, one per call. */
+ * The frontend queues the keys; the guest thread takes them at the hooks, one per call.
+ * A steering wheel (enh_name_wheel) picks the letters by its position, as on the cabinet: the
+ * game's own index is left as it is, and a pedal confirms. A key still types or steps: its letter
+ * stays until the wheel moves on to another one. */
 #define NAME_GRACE_FRAMES 10
 #define NAME_QUEUE 32
 enum { NAME_STEP_LEFT = -1, NAME_STEP_RIGHT = -2 };
 static volatile uint64_t g_name_frame;       /* the frame at which the "name_index" hook last ran */
 static int g_name_idx, g_name_confirm;       /* guest thread: the index shown, a typed key to confirm */
+static volatile int g_name_wheel;            /* a steering wheel turns the game's wheel of characters */
+static int g_name_wheel_idx, g_name_keys;    /* guest thread: the wheel's letter; a key chose since it last moved */
 static volatile int g_name_queue[NAME_QUEUE];
 static _Atomic unsigned g_name_w, g_name_r;  /* written by the frontend / by the guest thread */
 
@@ -232,25 +237,39 @@ void enh_name_step(int dir) {
     if (enh_name_entry_active()) name_push(dir < 0 ? NAME_STEP_LEFT : NAME_STEP_RIGHT);
 }
 
+/* the frontend, each loop: a steering wheel is connected and steers (its position reaches the game) */
+void enh_name_wheel(int on) { g_name_wheel = on; }
+
 static void name_index_hook(PPCContext *c) {
     int n = name_count();
     if (!n) return;
+    uint32_t game = c->r[GAME_ENH_NAME_INDEX_REG];      /* the letter the game took from the steering */
     if (!enh_name_entry_active()) {             /* a new name entry: start from the game's letter */
-        uint32_t v = c->r[GAME_ENH_NAME_INDEX_REG];
-        g_name_idx = v < (uint32_t)n ? (int)v : 0;
+        g_name_idx = game < (uint32_t)n ? (int)game : 0;
         g_name_confirm = 0;
         g_name_r = g_name_w;
+        g_name_keys = 0;
+        g_name_wheel_idx = g_name_idx;
         if (g_enh_log) rt_log("enhanced: name entry\n");
     }
     g_name_frame = g_frame;
+    g_attract_frame = 0;                        /* a game's end, not the attract mode: no menu over it */
+    int wheel = g_name_wheel && game < (uint32_t)n;
+    if (wheel) {
+        if ((int)game != g_name_wheel_idx) g_name_keys = 0;     /* the wheel moved on: it has the choice again */
+        g_name_wheel_idx = (int)game;
+        if (!g_name_keys) g_name_idx = (int)game;
+    }
     while (!g_name_confirm && g_name_r != g_name_w) {
         unsigned r = g_name_r;
         int v = g_name_queue[r % NAME_QUEUE];
         g_name_r = r + 1;
+        g_name_keys = 1;
         if (v == NAME_STEP_LEFT) g_name_idx = (g_name_idx + n - 1) % n;
         else if (v == NAME_STEP_RIGHT) g_name_idx = (g_name_idx + 1) % n;
         else { g_name_idx = v; g_name_confirm = 1; }
     }
+    if (wheel && !g_name_keys) return;          /* the game's own letter, as on the cabinet */
     c->r[GAME_ENH_NAME_INDEX_REG] = (uint32_t)g_name_idx;
     if (GAME_ENH_NAME_FIELD_REG >= 0) ST16(c->r[GAME_ENH_NAME_FIELD_REG] + GAME_ENH_NAME_FIELD_OFF, (uint32_t)g_name_idx);
 }
@@ -393,7 +412,8 @@ void rt_hook(PPCContext *c, uint32_t pc) {
     case HOOK_CAR_SELECT: if (g_enhanced) modes_car_select(c); break;
     case HOOK_CAR_DRAW: if (g_enhanced) modes_car_draw(c); break;
     case HOOK_CAR_EFFECT: if (g_enhanced) modes_car_effect(c); break;
-    case HOOK_ATTRACT: g_attract_frame = g_frame ? g_frame : 1; break;
+    /* (not during a ranking's name entry: Code One Dispatch's corner credit display runs there too) */
+    case HOOK_ATTRACT: if (!enh_name_entry_active()) g_attract_frame = g_frame ? g_frame : 1; break;
     case HOOK_START_STAGE: start_stage_hook(); break;
     case HOOK_PROJECTION: {                  /* the current slot has just been written */
         uint32_t s = LD8(GAME_ENH_WIDE_PROJ_SLOT);

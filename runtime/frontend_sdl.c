@@ -336,7 +336,11 @@ static void update_rumble(int active) {
         controller_rumble_update(&g_rumble, g_pad, motor, g_rumble_gain, active, now);
     wheel_ffb_update(motor, active);        /* the same motor command on a wheel's own motor */
     if (g_rumble_trace && (Uint32)(now - g_rumble_trace_started) >= 30000) g_rumble_trace = 0;
-    if (g_rumble_trace && (Uint32)(now - g_rumble_trace_tick) >= 1000) {
+    /* RT_WHEEL_LOG: this line too, all the time (next to wheel.c's): what the game wrote to the
+     * motor and why the port holds it back (pause, menu, loading, focus) */
+    static int wheel_log = -1;
+    if (wheel_log < 0) wheel_log = getenv("RT_WHEEL_LOG") != NULL;
+    if ((g_rumble_trace || wheel_log) && (Uint32)(now - g_rumble_trace_tick) >= 1000) {
         g_rumble_trace_tick = now;
         rt_log("rumble: motor=%02x writes=%u energized=%u active=%d test=%d gain=%.1fx output=%u retry=%d backend=%s paused=%d menu=%d turbo=%d owned=%d focus=%d\n",
             motor, atomic_load_explicit(&g_motor_writes, memory_order_relaxed),
@@ -566,7 +570,10 @@ static void apply_inputs(double dt) {
             SDL_GameControllerGetAxis(g_pad, SDL_CONTROLLER_AXIS_TRIGGERLEFT), g_trigger_deadzone)));
     }
     /* signed positions for the differential ADC: steering -200..+200, pedals released=-200 */
-    if (enh_name_entry_active()) steer = 0;   /* the letters come from the keyboard */
+    /* the rankings' name entry: a steering wheel picks the letters by its position, as on the
+     * cabinet (the keys that type must not steer); without one they come from the keyboard */
+    enh_name_wheel(wheel_on);
+    if (enh_name_entry_active()) steer = wheel_on ? wheel_pos : 0;
     g_analog[0] = (int16_t)lround(steer * ANALOG_RANGE);
     if (g_controller_log && g_pad && (Uint32)(SDL_GetTicks() - g_controller_log_tick) >= 100) {
         g_controller_log_tick = SDL_GetTicks();

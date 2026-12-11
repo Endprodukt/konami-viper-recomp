@@ -20,7 +20,7 @@ technical design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 | **Main screen**     | Menu: START GAME, MULTIPLAYER, OPTIONS, SUPPORT, QUIT over the attract mode                                        | Attract mode              |
 | **Options**         | OPTIONS: course difficulty, language, sound, window or fullscreen, resolution, frame rate, aspect ratio, filtering, renderer, fps counter | None                      |
 | **Pause**           | Esc, or Back on a gamepad: RESUME, CONTROLS or MAIN MENU (not in multiplayer)                                      | None                      |
-| **Ranking name**    | Typed on the keyboard                                                                                              | Chosen with the wheel     |
+| **Ranking name**    | Typed on the keyboard, or chosen with a steering wheel                                                             | Chosen with the wheel     |
 | **Multiplayer**     | MULTIPLAYER: up to 4 players over the Internet, with a session code                                                | Linked cabinets only      |
 | **Resolution**      | AUTO (the default, up to 3X) or 1X to 6X: 512×384 to 3072×2304 (with the software renderer, up to 2X)            | 512×384, as the original  |
 | **Aspect ratio**    | 4:3, 16:10, 16:9 or 21:9 (the 3D scene widens; the HUD stays in the centre)                                        | 4:3, as the original      |
@@ -90,7 +90,9 @@ technical design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Ranking name:** when a result enters the rankings, type the initials on the keyboard
   instead of turning the wheel. Backspace deletes, Enter ends the name early. Left and right
   still browse the letters, and the accelerator (or START) takes the one shown, so a gamepad
-  works too (D-pad left and right, then R2 or A).
+  works too (D-pad left and right, then R2 or A). With a steering wheel connected, the wheel
+  picks the letter by its position and the accelerator takes it, as on the cabinet; the
+  keyboard still types.
 - **Multiplayer:** up to four players race together over the Internet, as linked cabinets did;
   the CPU cars fill the rest of the grid (Thrill Drive 2 races 4 cars, GTI Club 2 6).
   - **Hosting:** MULTIPLAYER → HOST A GAME. The game opens its port on your router by itself

@@ -20,6 +20,8 @@ static int menu_calls, last_menu_action;
 void enh_menu_action(int a) { menu_calls++; last_menu_action=a; }
 int enh_name_type(int a) { return a; }
 void enh_name_step(int a) { (void)a; }
+static int name_wheel = -1;
+void enh_name_wheel(int on) { name_wheel = on; }
 int enh_escape(void) { return 0; }
 int enh_want_fullscreen(void) { return 0; }
 void enh_set_fullscreen(int a) { (void)a; }

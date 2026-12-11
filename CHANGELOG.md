@@ -7,6 +7,23 @@ version can change the build, the profiles or the command-line options.
 
 ## [Unreleased]
 
+### Fixed
+
+- Rankings' name entry with a steering wheel (enhanced mode, every game): the wheel did nothing
+  there, the steering was held at the centre and the letter came from the keyboard alone. With a
+  wheel connected its position now picks the letter and the accelerator takes it, as on the
+  cabinet; the keyboard still types, and Left/Right (or the D-pad) still step, their letter
+  staying until the wheel moves on to another one.
+- Enhanced mode: the menu cannot come up over a rankings' name entry and take the pedals and
+  START away from it (Code One Dispatch's corner credit display, which the menu follows, is
+  also drawn on the rankings; not checked on the game itself yet).
+
+### Changed
+
+- `RT_WHEEL_LOG=1` also logs, once a second, what the game wrote to the cabinet's motor (the
+  number of writes, those with torque) and whether the port holds the force back (pause, menu,
+  loading, focus), next to the wheel's own line.
+
 ## [0.24.7] - 2026-12-09
 
 ### Fixed
